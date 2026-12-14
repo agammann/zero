@@ -168,7 +168,7 @@ const publish = async ({ github, context, core }) => {
   if (!changelog.includes(heading))
     throw new Error("Changelog has no release section.");
   const notes = changelog.split(heading)[1].split("\n## ")[0].trim();
-  const body = notes + "\n\nDownload the Windows ZIP, compare SHA256SUMS, extract the complete folder and read README.md before selecting disposable copies. Zero processes explicitly selected files immediately and cannot undo it. No installer, account or API key is required. The matching source ZIP includes the Rust code, build instructions and release manifest. Logical cleanup does not establish physical-media erasure or remove backups and snapshots.\n\n[Use, build, upgrade and recovery](https://github.com/" + owner + "/" + repo + "/blob/" + tag + "/README.md).";
+  const body = notes + "\n\nDownload the Windows ZIP, compare SHA256SUMS, extract the complete folder and read README.md before selecting disposable copies. Drops preview only. Explicit --process removes files permanently without prompting. No installer, account or API key is required. The matching source ZIP includes the Rust code, build instructions and release manifest. Logical cleanup does not establish physical-media erasure or remove backups and snapshots.\n\n[Use, build, upgrade and recovery](https://github.com/" + owner + "/" + repo + "/blob/" + tag + "/README.md).";
   await requireCurrentHead();
   if (!release) {
     release = (

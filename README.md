@@ -6,7 +6,7 @@ Version 1.0.3 targets Windows 11 x64. It authenticates persistent processing sta
 
 [Download Zero for Windows](https://github.com/agammann/zero/releases/latest) · [Read the storage model](STORAGE_AND_KEY_MODEL.md) · [Build from source](#build-and-test)
 
-Drag up to 32 files or folders onto `Zero.exe`; it starts immediately without a confirmation prompt. A folder drop includes its nested ordinary files and removes the selected folders when they are empty. Zero does not retain a vault. Volume roots are refused; Zero has no whole-device operation.
+**Check your build before dropping files.** Older releases process drops immediately. Double-click `Zero.exe` first and confirm it says “preview only”. In this build, dropping up to 32 files or folders previews the selection, including nested ordinary files. Closing the dialog does nothing further. Zero does not retain a vault. Volume roots are refused; Zero has no whole-device operation.
 
 For each file, Zero writes an AES-256-GCM encrypted stage on the same volume, authenticates that stage, replaces the selected file's current logical contents with the verified ciphertext, clears its working key, overwrites the file once with random bytes, checks the logical readback, and deletes it. It rejects reparse points, files with other hard links, named data streams, and unsupported file attributes. The whole selection is inspected before the first file is changed, with a limit of 100,000 files.
 
@@ -24,9 +24,9 @@ Download the versioned Windows ZIP with `SHA256SUMS`, compare its SHA-256 using 
 
 1. Open the [latest release](https://github.com/agammann/zero/releases/latest). Download `Zero.exe`, or extract the Windows ZIP to keep the executable and its documentation together. No installer is needed.
 2. Double-click `Zero.exe` without selecting files to read its short usage dialog. Create a folder containing disposable copies for your first run.
-3. Preview that folder with the command below. Then drag it onto `Zero.exe` to process it. A successful direct drop removes the selected files and their empty folders; other files are left alone.
+3. If the dialog says “preview only”, drag the disposable folder onto `Zero.exe`. Close the preview and confirm the copies are still there.
 
-To inspect a selection without changing it, run `./Zero.exe --preview "D:\Disposable\example.txt"` in PowerShell. The preview lists up to 15 selected files and shows the observed storage context. It does not create a vault or perform recovery. Dropping files onto the executable still starts processing immediately.
+To inspect a selection without changing it, run `./Zero.exe --preview "D:\Disposable\example.txt"` in PowerShell. The preview lists up to 15 selected files and shows the observed storage context. It does not create a vault or perform recovery. Bare paths also preview. Only if you intend permanent removal, run `.\Zero.exe --process "D:\Disposable\example.txt"`. This re-inspects the current selection and processes it without another prompt. Direct processing also removes empty selected folders.
 
 The advanced commands below are run from PowerShell. Put `--quiet` first to suppress result dialogs; failures return exit code 1 and are normally written to `last-error.txt` in the selected state directory, which defaults to `%LOCALAPPDATA%\Zero`.
 
@@ -40,7 +40,7 @@ The advanced commands below are run from PowerShell. Put `--quiet` first to supp
 
 Help and version accept valid leading state options without resolving the directory, accessing credentials or changing `last-error.txt`. Opening Zero without a selection does not start recovery or processing. An unknown option is refused before pending recovery. To select a file whose name starts with `--`, supply its full absolute path.
 
-Preview commands use a visible dialog and do not accept `--quiet`. Profile runs keep their selected folders for reuse. Direct drops remove empty selected folders. If a batch stops, read the error before retrying: earlier files may already be gone, and an interrupted file operation may be completed on a later processing run.
+Preview commands use a visible dialog and do not accept `--quiet`. Profile runs keep their selected folders for reuse. If a batch stops, read the error before retrying: earlier files may already be gone, and an interrupted file operation may be completed on a later processing run.
 
 ## Saved and scheduled selections
 
@@ -93,7 +93,7 @@ Receipts are off by default. To write a signed JSON record for each successfully
 
 ```powershell
 .\Zero.exe --init-signing-key
-.\Zero.exe --receipts "D:\Zero Receipts" "D:\Disposable\example.txt"
+.\Zero.exe --process --receipts "D:\Zero Receipts" "D:\Disposable\example.txt"
 .\Zero.exe --create-profile WithReceipts --receipts "D:\Zero Receipts" "D:\Drop Folder"
 .\Zero.exe --export-key "D:\Zero Receipts\trusted-public-key.hex"
 .\Zero.exe --verify-receipt "D:\Zero Receipts\zero-REPLACE.json" "D:\Zero Receipts\trusted-public-key.hex"

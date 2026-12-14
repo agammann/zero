@@ -76,7 +76,7 @@ fn run() -> AppResult<()> {
             format!("Zero {}", env!("CARGO_PKG_VERSION"))
         } else {
             format!(
-                "Zero {}\n\nProcess only the files or folders you explicitly select. Processing starts immediately and cannot be undone through Zero.\n\n--preview PATH: inspect without changing files\n--create-profile NAME PATH: save a selection\n--preview-profile NAME: inspect its matching files\n--profile NAME: process its saved selection\n--schedule NAME daily|weekdays|every-N HH:MM\n--unschedule NAME: remove its schedule\n--profiles: list saved selections\n--init-signing-key: explicitly initialize receipt and remote-result signing\n\nPut --quiet first to suppress dialogs, followed by an optional --state-dir ABSOLUTE_PATH. Read README.md for filters, receipts, remote jobs and recovery. Scheduled tasks require a signed-in, awake, AC-powered session. Logical file cleanup does not erase backups, snapshots or historical physical blocks.",
+                "Zero {}\n\nDrops and bare paths preview only. Processing cannot be undone.\n\n--process [--receipts DIR] PATH: process and remove immediately\n\n--preview PATH: inspect without changing files\n--create-profile NAME PATH: save a selection\n--preview-profile NAME: inspect its matching files\n--profile NAME: process its saved selection\n--schedule NAME daily|weekdays|every-N HH:MM\n--unschedule NAME: remove its schedule\n--profiles: list saved selections\n--init-signing-key: explicitly initialize receipt and remote-result signing\n\nPut --quiet first to suppress dialogs, followed by an optional --state-dir ABSOLUTE_PATH. Read README.md for filters, receipts, remote jobs and recovery. Scheduled tasks require a signed-in, awake, AC-powered session. Logical file cleanup does not erase backups, snapshots or historical physical blocks.",
                 env!("CARGO_PKG_VERSION")
             )
         };
@@ -313,19 +313,6 @@ fn run() -> AppResult<()> {
         }
         return Ok(());
     }
-    if args.peek().is_some_and(|arg| arg == "--preview") {
-        args.next();
-        if quiet {
-            return Err("preview needs a visible dialog; omit --quiet".into());
-        }
-        let sources: Vec<PathBuf> = args.map(PathBuf::from).collect();
-        if sources.is_empty() || sources.len() > 32 {
-            return Err("preview needs 1 to 32 files or folders".into());
-        }
-        let (files, _, _) = collect_selection(&sources, None, true)?;
-        show_selection_preview("Zero selection preview", None, &files, 0, 0);
-        return Ok(());
-    }
     if args.peek().is_some_and(|arg| arg == "--preview-profile") {
         args.next();
         let name = args.next().ok_or("profile name is required")?;
@@ -413,6 +400,7 @@ fn run() -> AppResult<()> {
         );
     }
     let mut from_profile = false;
+    let mut process = false;
     let (sources, receipt_dir, filters) = if args.peek().is_some_and(|arg| arg == "--profile") {
         args.next();
         let name = args.next().ok_or("profile name is required")?;
@@ -424,14 +412,18 @@ fn run() -> AppResult<()> {
         let profile = profiles::load(name)?;
         (profile.paths, profile.receipt_directory, profile.filters)
     } else {
-        let receipt_dir = if args.peek().is_some_and(|arg| arg == "--receipts") {
-            args.next();
+        process = args.next_if(|arg| arg == "--process").is_some();
+        let preview = !process && args.next_if(|arg| arg == "--preview").is_some();
+        let receipt_dir = if process && args.next_if(|arg| arg == "--receipts").is_some() {
             Some(PathBuf::from(
                 args.next().ok_or("receipt directory is required")?,
             ))
         } else {
             None
         };
+        if (process || preview) && args.peek().is_none() {
+            return Err("select 1 to 32 files or folders".into());
+        }
         (
             args.map(PathBuf::from).collect(),
             receipt_dir,
@@ -443,7 +435,7 @@ fn run() -> AppResult<()> {
             if !quiet {
                 show_dialog(
                     "Zero",
-                    "Drag explicitly selected files or folders onto Zero.exe. Processing starts immediately and cannot be undone. Use --help for commands and --preview PATH to inspect first.",
+                    "Drag files or folders onto Zero.exe to preview only. Use --process PATH to permanently remove them. See --help for commands.",
                 );
             }
             return Ok(());
@@ -457,6 +449,14 @@ fn run() -> AppResult<()> {
         if sources.len() > 32 {
             return Err("select at most 32 files or folders per drop".into());
         }
+        if !process {
+            if quiet {
+                return Err("preview needs a visible dialog; omit --quiet".into());
+            }
+            let (files, _, _) = collect_selection(&sources, None, true)?;
+            show_selection_preview("Zero selection preview", None, &files, 0, 0);
+            return Ok(());
+        }
     }
     recover_pending_jobs(&state_directory()?)?;
     let sources: Vec<PathBuf> = if from_profile {
@@ -468,7 +468,7 @@ fn run() -> AppResult<()> {
         if !quiet {
             show_dialog(
                 "Zero",
-                "Drag files or folders onto this executable in Windows Explorer.\n\nEach selected file is encrypted on disk with AES-256-GCM, verified, and then its working key is cleared. The file is overwritten and deleted. Nothing is retained after success. There is no confirmation prompt.",
+                "No saved paths currently exist.",
             );
         }
         return Ok(());
