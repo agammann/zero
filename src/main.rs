@@ -466,10 +466,7 @@ fn run() -> AppResult<()> {
     };
     if sources.is_empty() {
         if !quiet {
-            show_dialog(
-                "Zero",
-                "No saved paths currently exist.",
-            );
+            show_dialog("Zero", "No saved paths currently exist.");
         }
         return Ok(());
     }

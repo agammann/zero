@@ -21,6 +21,8 @@ try {
     Check ($v.exitCode -eq 0 -and $v.stdout -match '^Zero \d+\.\d+\.\d+\s*$') 'version command'
     $h=Invoke-ZeroProcess $exe @('--quiet','--help') $root 10
     Check ($h.exitCode -eq 0 -and $h.stdout.Contains('--preview')) 'help command'
+    & (Join-Path $PSScriptRoot 'verify-preview.ps1') -Executable $exe -Root $root
+    Check $true 'visible bare file and folder previews preserve the fixture'
     [IO.File]::WriteAllText((Join-Path $info 'pending-keep.json'),'{corrupt recovery fixture}')
     $original=Get-ZeroHash (Join-Path $info 'pending-keep.json')
     $priorError=Join-Path $info 'last-error.txt'; [IO.File]::WriteAllText($priorError,'prior error stays untouched')

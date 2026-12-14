@@ -3,6 +3,10 @@
 The v1 checks cover Windows 11 x64 selected-file cleanup and its supported local scheduling environment. They use new disposable files, separate explicit state directories and uniquely identified temporary tasks. Existing user files, profiles and tasks are outside the selected fixtures. The full suite can read or create Zero signing keys in the current Windows account's Credential Manager. Use a disposable account for those checks.
 
 
+## Bare-path preview check
+
+The Windows job runs the core checks against both the build and the extracted Windows package. The preview check launches each executable with a bare file path and then a bare folder path, as supplied by an Explorer drop. It checks the visible native dialog, listed paths, count and preview-only message, closes the dialog and verifies normal exit, unchanged directories and file hashes. The child uses the disposable fixture for local app data. This exercises argument handling without performing an Explorer drag or invoking the Shell drop target.
+
 ## November 17, 2026 informational command checks
 
 Version 1.0.2 refused help and version after a leading `--state-dir` and replaced an existing quiet-mode error log. Version 1.0.3 separates state-option syntax from state resolution. Informational commands return before initializing state, checking a bound directory or accessing signing credentials. The added parser regression uses a missing fixture directory. The executable core journey also checks retained error and recovery records and rejected trailing arguments.
