@@ -2,11 +2,11 @@
 
 Zero is a free, open-source Windows app that processes and removes the files and folders you explicitly select. It works locally without an account, subscription, or API key.
 
-Version 1.0.3 targets Windows 11 x64. It authenticates persistent processing state and stores signing keys in the current Windows user's Credential Manager. Read [upgrade and recovery](#upgrade-and-recovery) before using an older state directory.
+Version 1.0.4 targets Windows 11 x64. It authenticates persistent processing state and stores signing keys in the current Windows user's Credential Manager. Read [upgrade and recovery](#upgrade-and-recovery) before using an older state directory.
 
 [Download Zero for Windows](https://github.com/agammann/zero/releases/latest) · [Read the storage model](STORAGE_AND_KEY_MODEL.md) · [Build from source](#build-and-test)
 
-**Check your build before dropping files.** Older releases process drops immediately. Double-click `Zero.exe` first and confirm it says “preview only”. In this build, dropping up to 32 files or folders previews the selection, including nested ordinary files. Closing the dialog does nothing further. Zero does not retain a vault. Volume roots are refused; Zero has no whole-device operation.
+**Check your build before dropping files.** Released versions 1.0.3 and earlier process drops immediately. Double-click `Zero.exe` first and confirm it says “preview only”. Version 1.0.4 previews up to 32 files or folders, including nested ordinary files, whether you drop them onto the executable or pass bare paths. Closing the dialog does nothing further. Zero does not retain a vault. Volume roots are refused; Zero has no whole-device operation.
 
 For each file, Zero writes an AES-256-GCM encrypted stage on the same volume, authenticates that stage, replaces the selected file's current logical contents with the verified ciphertext, clears its working key, overwrites the file once with random bytes, checks the logical readback, and deletes it. It rejects reparse points, files with other hard links, named data streams, and unsupported file attributes. The whole selection is inspected before the first file is changed, with a limit of 100,000 files.
 

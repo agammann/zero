@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.4
+
+- **Released versions 1.0.3 and earlier process drops immediately.** Double-click `Zero.exe` first and check for “preview only” before dropping anything.
+- Drops and bare paths now open a selection preview. Closing it does nothing further. Explicit processing is permanent.
+- The hosted Windows check verifies the visible preview and unchanged files in both the build and extracted package. It passes the same bare paths as Explorer without simulating a physical drag.
+
 ## 1.0.3
 
 - Accept valid leading state options for help and version without resolving or initializing state, accessing signing credentials or changing an existing error log.

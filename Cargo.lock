@@ -414,7 +414,7 @@ dependencies = [
 
 [[package]]
 name = "zero"
-version = "1.0.3"
+version = "1.0.4"
 dependencies = [
  "aes-gcm",
  "ed25519-dalek",
