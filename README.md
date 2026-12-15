@@ -20,6 +20,13 @@ During inspection, Zero makes read-only Windows queries for each selected file's
 
 ## Quick use
 
+*Illustration of the Zero 1.0.4 dialog when opened without files (first sentence only).*
+
+| Zero |
+| --- |
+| Drag files or folders onto Zero.exe to **preview only**. |
+| <kbd>OK</kbd> |
+
 1. Download [Zero-1.0.4-Windows.zip](https://github.com/agammann/zero/releases/download/v1.0.4/Zero-1.0.4-Windows.zip) for Windows 11 x64. This version previews dropped files. **Versions 1.0.3 and earlier process drops immediately.**
 2. Open [SHA256SUMS](https://github.com/agammann/zero/releases/download/v1.0.4/SHA256SUMS) and find the line for `Zero-1.0.4-Windows.zip`. In PowerShell, run `Get-FileHash .\Zero-1.0.4-Windows.zip -Algorithm SHA256` from the download folder. Stop if the full hash differs.
 3. Extract the entire ZIP into a new folder. Double-click the extracted `Zero.exe` without any files. **Stop if the dialog does not say “preview only”.**
