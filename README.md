@@ -20,7 +20,7 @@ During inspection, Zero makes read-only Windows queries for each selected file's
 
 ## Quick use
 
-*Illustration of the Zero 1.0.4 dialog when opened without files (first sentence only).*
+*Illustration of the Zero 1.0.4 dialog when opened without files (first sentence only).* See the [bare-path preview check for the Windows package](VERIFIED.md#bare-path-preview-check).
 
 | Zero |
 | --- |
