@@ -4,7 +4,7 @@ Zero is a free, open-source Windows app that processes and removes the files and
 
 Version 1.0.4 targets Windows 11 x64. It authenticates persistent processing state and stores signing keys in the current Windows user's Credential Manager. Read [upgrade and recovery](#upgrade-and-recovery) before using an older state directory.
 
-[Download Zero for Windows](https://github.com/agammann/zero/releases/latest) · [Read the storage model](STORAGE_AND_KEY_MODEL.md) · [Build from source](#build-and-test)
+[Download Zero 1.0.4 for Windows](#quick-use) · [Read the storage model](STORAGE_AND_KEY_MODEL.md) · [Build from source](#build-and-test)
 
 **Check your build before dropping files.** Released versions 1.0.3 and earlier process drops immediately. Double-click `Zero.exe` first and confirm it says “preview only”. Version 1.0.4 previews up to 32 files or folders, including nested ordinary files, whether you drop them onto the executable or pass bare paths. Closing the dialog does nothing further. Zero does not retain a vault. Volume roots are refused; Zero has no whole-device operation.
 
@@ -20,11 +20,14 @@ During inspection, Zero makes read-only Windows queries for each selected file's
 
 ## Quick use
 
-Download the versioned Windows ZIP with `SHA256SUMS`, compare its SHA-256 using `Get-FileHash`, and extract the whole ZIP. `RELEASE.json` identifies the source commit and executable; `BUILD.json` records its compiler and checks. The standalone `Zero.exe` remains available for users who already have the documentation. Use only disposable copies for your first run.
+1. Download [Zero-1.0.4-Windows.zip](https://github.com/agammann/zero/releases/download/v1.0.4/Zero-1.0.4-Windows.zip) for Windows 11 x64. This version previews dropped files. **Versions 1.0.3 and earlier process drops immediately.**
+2. Open [SHA256SUMS](https://github.com/agammann/zero/releases/download/v1.0.4/SHA256SUMS) and find the line for `Zero-1.0.4-Windows.zip`. In PowerShell, run `Get-FileHash .\Zero-1.0.4-Windows.zip -Algorithm SHA256` from the download folder. Stop if the full hash differs.
+3. Extract the entire ZIP into a new folder. Double-click the extracted `Zero.exe` without any files. **Stop if the dialog does not say “preview only”.**
+4. For your first preview, drag a folder containing only disposable copies onto the extracted `Zero.exe`. Close the preview and confirm the copies are still there.
 
-1. Open the [latest release](https://github.com/agammann/zero/releases/latest). Download `Zero.exe`, or extract the Windows ZIP to keep the executable and its documentation together. No installer is needed.
-2. Double-click `Zero.exe` without selecting files to read its short usage dialog. Create a folder containing disposable copies for your first run.
-3. If the dialog says “preview only”, drag the disposable folder onto `Zero.exe`. Close the preview and confirm the copies are still there.
+The ZIP includes the documentation, `RELEASE.json` with the source commit and executable hash, and `BUILD.json` with the compiler and checks. No installer is needed.
+
+### PowerShell commands
 
 To inspect a selection without changing it, run `./Zero.exe --preview "D:\Disposable\example.txt"` in PowerShell. The preview lists up to 15 selected files and shows the observed storage context. It does not create a vault or perform recovery. Bare paths also preview. Only if you intend permanent removal, run `.\Zero.exe --process "D:\Disposable\example.txt"`. This re-inspects the current selection and processes it without another prompt. Direct processing also removes empty selected folders.
 
