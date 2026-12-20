@@ -101,7 +101,10 @@ function Test-BarePath([string]$Path, [string[]]$Expected) {
 
         $body = [ZeroPreviewDialog]::Body($window, $process.Id).Replace("`r", '')
         $sections = $body -split "`n`n"
-        if ($sections.Count -ne 4 -or $sections[0] -cne "Selected files: $($Expected.Count)" -or
+        $summary = "Selected files: $($Expected.Count)`n" +
+            "Select up to 32 files or folders. Folders include nested files.`n" +
+            "Preview limit: 15 file paths. Files omitted from preview: 0"
+        if ($sections.Count -ne 4 -or $sections[0] -cne $summary -or
             $sections[1] -cne ($Expected -join "`n") -or
             !$sections[3].StartsWith('Preview only. No file was encrypted or deleted.')) {
             throw "Unexpected preview for $Path`n$body"

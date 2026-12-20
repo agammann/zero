@@ -3,6 +3,7 @@
 compile_error!("Zero currently supports Windows only.");
 
 mod filters;
+mod preview;
 mod profiles;
 mod receipts;
 mod recovery;
@@ -932,21 +933,6 @@ fn show_selection_preview(
     for selected in files {
         storage.add(&selected.storage);
     }
-    let mut listed = files
-        .iter()
-        .take(15)
-        .map(|file| {
-            let path = file.path.to_string_lossy();
-            let mut short: String = path.chars().take(160).collect();
-            if path.chars().count() > 160 {
-                short.push_str("...");
-            }
-            short
-        })
-        .collect::<Vec<_>>();
-    if files.len() > listed.len() {
-        listed.push(format!("... and {} more", files.len() - listed.len()));
-    }
     let details = match profile {
         Some(name) => format!(
             "Profile: {name}\nMatching files: {}\nSkipped by filters: {skipped}\nMissing selected paths: {missing}",
@@ -957,12 +943,8 @@ fn show_selection_preview(
     show_dialog(
         title,
         &format!(
-            "{details}\n\n{}\n\n{}\n\nPreview only. No file was encrypted or deleted. Historical copies and physical blocks were not assessed.",
-            if listed.is_empty() {
-                "(no matching files)".to_owned()
-            } else {
-                listed.join("\n")
-            },
+            "{details}\n{}\n\n{}\n\nPreview only. No file was encrypted or deleted. Historical copies and physical blocks were not assessed.",
+            preview::format_paths(files.iter().map(|file| file.path.as_path())),
             storage.describe()
         ),
     );
