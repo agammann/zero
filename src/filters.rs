@@ -15,15 +15,24 @@ pub struct FileFilters {
     pub exclude_names: Vec<String>,
 }
 
+fn valid_extension(extension: &str) -> bool {
+    (1..=32).contains(&extension.len())
+        && extension
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-')
+}
+
+fn valid_exclusion(pattern: &str) -> bool {
+    (1..=128).contains(&pattern.len())
+        && !pattern
+            .chars()
+            .any(|ch| ch.is_control() || matches!(ch, '\\' | '/' | ':' | '<' | '>' | '"' | '|'))
+}
+
 impl FileFilters {
     pub fn add_extension(&mut self, input: &str) -> AppResult<()> {
         let extension = input.strip_prefix('.').unwrap_or(input);
-        if extension.is_empty()
-            || extension.len() > 32
-            || !extension
-                .bytes()
-                .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-')
-        {
+        if !valid_extension(extension) {
             return Err(
                 "extensions must contain 1-32 letters, digits, hyphens, or underscores".into(),
             );
@@ -36,12 +45,7 @@ impl FileFilters {
     }
 
     pub fn add_exclusion(&mut self, pattern: &str) -> AppResult<()> {
-        if pattern.is_empty()
-            || pattern.len() > 128
-            || pattern
-                .chars()
-                .any(|ch| ch.is_control() || matches!(ch, '\\' | '/' | ':' | '<' | '>' | '"' | '|'))
-        {
+        if !valid_exclusion(pattern) {
             return Err("name exclusions must be 1-128 characters without path separators or control characters".into());
         }
         if !self.exclude_names.iter().any(|item| item == pattern) {
@@ -61,22 +65,12 @@ impl FileFilters {
             return Err("file age must be 1-36500 days".into());
         }
         for extension in &self.include_extensions {
-            if extension.is_empty()
-                || extension.len() > 32
-                || !extension
-                    .bytes()
-                    .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-')
-            {
+            if !valid_extension(extension) {
                 return Err("profile contains an invalid extension".into());
             }
         }
         for pattern in &self.exclude_names {
-            if pattern.is_empty()
-                || pattern.len() > 128
-                || pattern.chars().any(|ch| {
-                    ch.is_control() || matches!(ch, '\\' | '/' | ':' | '<' | '>' | '"' | '|')
-                })
-            {
+            if !valid_exclusion(pattern) {
                 return Err("profile contains an invalid name exclusion".into());
             }
         }
