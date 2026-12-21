@@ -153,7 +153,11 @@ fn trigger(schedule: Schedule<'_>, now: &LocalTime) -> AppResult<String> {
                 "daily" => "<ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay>".to_owned(),
                 "weekdays" => "<ScheduleByWeek><WeeksInterval>1</WeeksInterval><DaysOfWeek><Monday/><Tuesday/><Wednesday/><Thursday/><Friday/></DaysOfWeek></ScheduleByWeek>".to_owned(),
                 value if value.starts_with("every-") => {
-                    let days = value.trim_start_matches("every-").parse::<u8>()?;
+                    let digits = &value["every-".len()..];
+                    if !digits.bytes().all(|byte| byte.is_ascii_digit()) {
+                        return Err("every-N requires a decimal day count".into());
+                    }
+                    let days = digits.parse::<u8>()?;
                     if !(1..=30).contains(&days) {
                         return Err("every-N cadence supports 1-30 days".into());
                     }
@@ -588,6 +592,8 @@ mod tests {
         assert_eq!(required(&agent, "Interval").unwrap(), "PT1M");
         assert!(element(&agent, "Duration").unwrap().is_none());
         for (cadence, time) in [
+            ("every-every-3", "01:00"),
+            ("every-+3", "01:00"),
             ("every-0", "01:00"),
             ("every-31", "01:00"),
             ("daily", "24:00"),
