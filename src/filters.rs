@@ -115,17 +115,34 @@ impl FileFilters {
 }
 
 fn wildcard_match(pattern: &str, name: &str) -> bool {
-    let name: Vec<char> = name.to_lowercase().chars().collect();
+    let lower_name: Vec<char> = name.to_lowercase().chars().collect();
+    if match_tokens(&pattern.to_lowercase(), &lower_name, |a, b| a == b) {
+        return true;
+    }
+
+    // Keep every legacy exclusion. If lowercasing expanded a name (e.g. İ),
+    // also let each '?' consume one original scalar for the entire match.
+    if !pattern.contains('?') || name.chars().count() == lower_name.len() {
+        return false;
+    }
+    let original: Vec<char> = name.chars().collect();
+    match_tokens(pattern, &original, |a, b| {
+        a.to_lowercase().eq(b.to_lowercase())
+    })
+}
+
+fn match_tokens(pattern: &str, name: &[char], literal_eq: impl Fn(char, char) -> bool) -> bool {
     let mut matched = vec![false; name.len() + 1];
     matched[0] = true;
-    for token in pattern.to_lowercase().chars() {
+    for token in pattern.chars() {
         if token == '*' {
             for index in 1..matched.len() {
                 matched[index] = matched[index] || matched[index - 1];
             }
         } else {
             for index in (1..matched.len()).rev() {
-                matched[index] = matched[index - 1] && (token == '?' || token == name[index - 1]);
+                matched[index] =
+                    matched[index - 1] && (token == '?' || literal_eq(token, name[index - 1]));
             }
             matched[0] = false;
         }
@@ -144,6 +161,28 @@ mod tests {
         assert!(!wildcard_match("backup-?.zip", "backup-10.zip"));
         assert!(!wildcard_match("*.tmp", "keep.txt"));
         assert!(wildcard_match("*", "any-name"));
+    }
+
+    #[test]
+    fn question_mark_matches_one_original_scalar() {
+        for name in ["A.log", "界.log", "🌙.log", "İ.log"] {
+            assert!(wildcard_match("?.LOG", name));
+        }
+        assert!(wildcard_match("arc*-?.LOG", "Archive-İ.log"));
+        assert!(!wildcard_match("?.log", ".log"));
+        assert!(!wildcard_match("?.log", "İx.log"));
+        assert!(!wildcard_match("?.log", "İ.txt"));
+        assert!(!wildcard_match("?.log", "i\u{307}.log"));
+    }
+
+    #[test]
+    fn exclusions_keep_legacy_matches_without_mixing_character_counts() {
+        assert!(wildcard_match("??.log", "İ.log"));
+        assert!(wildcard_match("i?.LOG", "İ.log"));
+        assert!(wildcard_match("i\u{307}.log", "İ.log"));
+        assert!(wildcard_match("İ?.log", "İİ.log"));
+        assert!(!wildcard_match("i?.log", "İİ.log"));
+        assert!(!wildcard_match("???.log", "İİ.log"));
     }
 
     #[test]

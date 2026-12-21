@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.6
+
+- Fix name exclusions so `?.log` excludes `İ.log`. Patterns such as `??.log` that matched the lowercase spelling still exclude it.
+
 ## 1.0.5
 
 - Reject malformed schedules such as `every-every-3` and `every-+3` before task registration. Use `every-3` for every three days. Review existing tasks in Task Scheduler because upgrading leaves them in place.
