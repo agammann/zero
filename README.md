@@ -2,6 +2,10 @@
 
 Zero is a free, open-source Windows app that processes and removes the files and folders you explicitly select. It works locally without an account, subscription, or API key.
 
+**[Preview a fictional folder](https://project-demos.alx21.chatgpt.site/zero/)** · [Demo source](https://github.com/agammann/zero/blob/main/docs/try-it.html)
+
+This example uses sample names only. It cannot read or change your files.
+
 Version 1.0.4 targets Windows 11 x64. It authenticates persistent processing state and stores signing keys in the current Windows user's Credential Manager. Read [upgrade and recovery](#upgrade-and-recovery) before using an older state directory.
 
 [Download Zero 1.0.4 for Windows](#quick-use) · [Read the storage model](STORAGE_AND_KEY_MODEL.md) · [Build from source](#build-and-test)

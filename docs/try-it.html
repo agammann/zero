@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero 1.0.4 · Selection preview</title>
+<style>
+* {box-sizing:border-box}
+:root {--blue:#075eb9; --ink:#172536; --muted:#4c6075; --line:#cdd8e4; --pale:#e6f2ff}
+body {margin:0; background:#eff4fa; color:var(--ink); font:16px/1.5 "Segoe UI",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums}
+body>div {max-width:1060px; padding:0 24px; margin:auto}
+header,nav,.brand,.choice,.title,footer,.bar,aside,summary {display:flex; align-items:center; gap:12px}
+header,footer,.bar,.title,summary {justify-content:space-between}
+header {height:78px; border-bottom:1px solid var(--line)}
+.brand {font-size:25px; font-weight:700; letter-spacing:-.8px}
+a {color:#064f9a; text-underline-offset:4px}
+small,a,footer,label,summary,button,select {font-size:14px}
+small,footer,label {color:var(--muted); letter-spacing:0; font-weight:400}
+button,select {font-family:inherit; border:1px solid #afbece; border-radius:6px; padding:9px 15px;
+  min-height:42px; background:white; color:var(--ink); cursor:pointer; font-weight:600}
+button:hover,select:hover {background:#f1f7ff; border-color:var(--blue)}
+:focus-visible {outline:3px solid #1066c7; outline-offset:3px}
+h1,h2,p {margin:0}
+.title {padding:25px 0}
+h1 {font-weight:630; font-size:clamp(32px,4vw,44px); letter-spacing:-1.6px; line-height:1.15}
+.title p {margin-top:6px; color:var(--muted)}
+aside {padding:14px 18px; background:#fff5dc; border:1px solid #e4c37f; border-radius:9px;
+  color:#643603; line-height:1.45; margin-bottom:24px}
+svg {flex:none}
+.workspace {display:grid; grid-template-columns: .84fr 1.25fr; column-gap:32px; grid-template-rows:auto 1fr; align-items:start}
+section {min-width:0}
+h2 {font-size:21px; font-weight:650; letter-spacing:-.5px}
+.choices {position:relative; margin:15px 0 16px}
+.choice {text-align:left; width:100%; font-size:16px; padding:12px; margin-top:8px;
+  border:1px solid var(--line); border-radius:8px; position:relative}
+.choice span {min-width:0}
+.choice small {display:block; margin-top:2px}
+.choice:after {content:""; margin-left:auto; width:16px; height:16px; border:1px solid #8191a3;
+  background:white; border-radius:50%; flex:none}
+.choice[aria-pressed=true] {border-color:var(--blue); background:#e1efff; box-shadow:inset 0 0 0 1px var(--blue)}
+.choice[aria-pressed=true]:after {border:5px solid var(--blue); width:8px; height:8px}
+.choice+button {margin-left:28px; width:calc(100% - 28px)}
+.choice+button:before {content:""; position:absolute; left:-16px; top:-9px; width:14px; height:calc(50% + 9px);
+  border:solid #8da2b9; border-width:0 0 1px 1px; border-radius:0 0 0 6px}
+.choice:nth-child(2):before {height:calc(100% + 12px); border-bottom:0; border-radius:0}
+label {display:block; margin-bottom:6px}
+select {width:100%; padding-left:10px}
+.limits {margin-top:14px; display:block}
+.window {grid-row:1/3; grid-column:2; background:white; border:1px solid #b8c8d8; border-radius:12px; box-shadow:0 12px 28px #1a426312,0 2px 5px #132e4810}
+.bar {padding:14px 22px; border-bottom:1px solid #dde4eb}
+.bar b {font-size:14px; font-weight:600; display:flex; align-items:center; gap:8px}
+.bar small {color:var(--blue); font-weight:600}
+.inside {padding:24px}
+#headline {font-size:28px; line-height:1.2; margin-bottom:6px}
+#stats {color:var(--muted)}
+#list {margin:20px 0; padding:0; list-style:none; overflow-wrap:anywhere; background:#f5f8fc;
+  border:1px solid #e1e9f2; border-radius:6px}
+li {padding:12px 14px; font-size:15px}
+li+li {border-top:1px solid #dbe4ee}
+li svg {vertical-align:middle; margin-right:10px}
+#note {color:var(--muted)}
+.bottom {display:flex; justify-content:flex-end; background:#f7f9fc; padding:16px 24px;
+  border-radius:0 0 12px 12px; border-top:1px solid #dce4ec}
+#action {color:white; background:var(--blue); border-color:transparent; min-width:150px; font-size:16px}
+#action:hover {background:#004c97}
+summary {cursor:pointer; font-weight:600; flex-wrap:wrap; gap:6px}
+summary:after {content:"+"; color:var(--blue); font-size:18px}
+details[open] summary:after {content:"−"}
+summary span,.ok {color:#08744c}
+code {display:block; font:14px/1.55 ui-monospace,monospace; word-break:break-all; margin:3px 0}
+footer {margin:30px 0; flex-wrap:wrap}
+@media(max-width:800px){
+  .workspace {column-gap:16px}
+  body>div {padding:0 16px}
+  .inside {padding:18px}
+  .title svg {width:120px}
+}
+@media(max-width:700px){
+  header {height:60px}
+  .brand {gap:6px; font-size:22px}
+  .title {padding:15px 0}
+  .title svg {display:none}
+  .title p,aside {font-size:14px}
+  aside {align-items:flex-start; padding:10px; gap:8px; margin-bottom:12px}
+  aside svg {width:20px}
+  .workspace {display:flex; flex-direction:column; gap:14px}
+  section {width:100%}
+  .choices {display:grid; grid-template-columns:1fr 1fr; gap:7px; margin:6px 0 0}
+  .choice,.choice+button {margin:0; width:100%; font-size:14px; padding:7px; gap:6px}
+  .choice:first-child {grid-column:1/-1}
+  .choice+button:before,.choice+button:after {display:none}
+  .choice[aria-pressed=true]:after {display:none}
+  .choice[aria-pressed=true] {text-decoration:underline; text-underline-offset:3px}
+  .choice:first-child small {display:inline; margin-left:8px}
+  .choice svg {width:21px}
+  .choice small {margin-top:0}
+  .limits {margin-top:6px}
+  h2 {font-size:18px}
+  .window {scroll-margin-top:12px}
+  .bar,.bottom {padding:10px 14px}
+  #headline {font-size:23px}
+  .inside {padding:14px}
+  #list {margin:10px 0}
+  li {padding:8px; font-size:14px}
+  #stats,#note {font-size:14px}
+  #action {width:100%}
+  footer {margin:15px 0}
+}
+@media(max-width:365px){
+  .choice+button svg,.brand small {display:none}
+  .choice:first-child small {display:block; margin:0}
+}
+</style>
+</head>
+<body>
+<div>
+<header>
+  <div class="brand">
+    <svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true">
+      <rect x="4" y="3" width="22" height="26" rx="11" fill="none" stroke="#075eb9" stroke-width="5"/>
+      <path d="M5 28 25 4" stroke="#075eb9" stroke-width="4"/>
+    </svg>Zero <small>1.0.4</small>
+  </div>
+  <nav><a href="https://github.com/agammann/zero">GitHub</a><button id="reset">Reset</button></nav>
+</header>
+<main>
+  <div class="title">
+    <div><h1>Selection preview</h1><p>Fictional Windows simulation. No access to your files.</p></div>
+    <svg aria-hidden="true" width="174" height="102" viewBox="0 0 174 102">
+      <g transform="rotate(-7 78 47)">
+        <path fill="#114b94" d="M17 22Q17 13 26 13H56L68 23H139V89H17Z"/>
+        <path fill="#82bcf3" d="M27 34 131 10 140 59 36 83Z"/>
+        <path fill="#fff" d="M31 28H135V79H31Z"/>
+        <path fill="#2682df" d="M17 36H150L140 92H25Z"/>
+        <path fill="#166bc5" d="M21 68 42 56 57 63 90 43 145 73 140 92H25Z"/>
+        <circle cx="51" cy="49" r="7" fill="#dcefff"/>
+      </g>
+      <circle cx="132" cy="67" r="23" fill="#eff7ff" fill-opacity=".83" stroke="#103b72" stroke-width="5"/>
+      <path stroke="#103b72" stroke-width="9" stroke-linecap="round" d="m150 82 14 13"/>
+    </svg>
+  </div>
+  <aside>
+    <svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+      <path d="M13 2 25 23H1Z M13 9V16M13 18V20"/>
+    </svg>
+    <p><b>Zero is destructive.</b> The real app cannot restore processed files. Versions 1.0.3 and earlier process drops immediately. Check for “preview only” before use.</p>
+  </aside>
+  <div class="workspace">
+    <section>
+      <h2>Pick a sample</h2>
+      <div class="choices" role="group" aria-label="Preview a folder or a file">
+        <button class="choice">
+          <svg width="32" height="28" viewBox="0 0 32 28" aria-hidden="true">
+            <path fill="#c27d13" d="M1 3H13L17 7H31V25H1Z"/>
+            <path fill="#ffc347" d="M1 10H31V25H1Z"/>
+          </svg>
+          <span>Moon Maps<small>Folder · 2 files</small></span>
+        </button>
+        <button class="choice">
+          <svg width="26" height="28" viewBox="0 0 24 28" aria-hidden="true">
+            <g id="doc" stroke="#1763ad" stroke-width="1.6" stroke-linejoin="round">
+              <path d="M3 2H14L21 9V26H3Z" fill="white"/>
+              <path d="M14 2V9H21M7 14H17M7 19H15" fill="none"/>
+            </g>
+          </svg>
+          <span>Atlas notes.txt<small>Moon Maps</small></span>
+        </button>
+        <button class="choice">
+          <svg width="26" height="28" viewBox="0 0 24 28" aria-hidden="true"><use href="#doc"/></svg>
+          <span>Crater list.txt<small>West Ridge</small></span>
+        </button>
+      </div>
+    </section>
+    <section class="window" aria-label="Simulated preview">
+      <div class="bar"><b>Zero selection preview</b><small id="state"></small></div>
+      <div class="inside">
+        <div aria-live="polite" aria-atomic="true">
+          <h2 id="headline"></h2>
+          <p id="stats"></p>
+        </div>
+        <ul id="list"></ul>
+        <p id="note"></p>
+      </div>
+      <div class="bottom"><button id="action">Close preview</button></div>
+    </section>
+    <section class="examples" aria-label="Selection limits">
+      <label for="cases">Try a selection limit</label>
+      <select id="cases">
+        <option value="sample">Picked folder or file</option>
+        <option value="empty">Empty folder</option>
+        <option value="long">One long path</option>
+        <option value="16">Folder containing 16 files</option>
+        <option value="32">32 individual files</option>
+        <option value="33">33 individual files</option>
+        <option value="100001">Folder containing 100,001 files</option>
+      </select>
+      <small class="limits">Up to 32 selections and 100,000 files total. The preview lists up to 15 paths.</small>
+    </section>
+  </div>
+</main>
+<footer><span>Only sample names and precomputed hashes are used. No storage queries.</span>
+  <a href="https://github.com/agammann/zero/blob/0bc228a2dfca3eec76d4dc0259776b102b5bc48b/scripts/verify-preview.ps1#L69-L83">Windows check fixture</a>
+</footer>
+</div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const choices = [...document.querySelectorAll('.choice')];
+// SHA-256 of the UTF-8 text literals in scripts/verify-preview.ps1, without newlines
+const fixture = [
+  {path:'Moon Maps\\Atlas notes.txt', hash:'4dfa3bb6d6926f10e61fa552e95535caff202414606470adaab8ba929d6f9b81'},
+  {path:'Moon Maps\\West Ridge\\Crater list.txt', hash:'6b10b5b6ce78cd79ade3e1b1a817835ae7c6182bdeb17fe2e7d090def436cecd'}
+];
+let picked = 0;
+let closed = false;
+
+// Same path limits and Unicode character counting as src/preview.rs
+function formatPath(path) {
+  const chars = Array.from(path);
+  if (chars.length <= 160) return path;
+  return chars.slice(0,80).join('') + '…' + chars.slice(-79).join('');
+}
+function selection(example) {
+  if (example === 'sample') return picked ? [fixture[picked-1]] : fixture;
+  if (example === 'empty') return [];
+  if (example === 'long') return [{path:'Moon Maps\\' + 'West Ridge\\'.repeat(16) + 'Crater list.txt'}];
+  return Array.from({length:Number(example)}, (_,i) => ({
+    path:'Survey\\Map ' + String(i+1).padStart(2,'0') + '.txt'
+  }));
+}
+function hashCheck(file) {
+  const details = document.createElement('details');
+  const summary = document.createElement('summary');
+  const match = document.createElement('span');
+  match.textContent = file.hash.slice(0,8) + '… unchanged';
+  summary.append(file.path.split('\\').pop(),match);
+  details.append(summary);
+  for (const time of ['Before preview','After closing']) {
+    const label = document.createElement('small');
+    const hash = document.createElement('code');
+    label.textContent = time;
+    hash.textContent = file.hash;
+    details.append(label,hash);
+  }
+  return details;
+}
+function render() {
+  const example = $('cases').value;
+  const sample = example === 'sample';
+  choices.forEach((button,i) => button.setAttribute('aria-pressed',sample && picked === i));
+  const refused = example === '33' || example === '100001';
+  $('list').replaceChildren();
+  $('list').hidden = refused;
+  $('headline').classList.toggle('ok',closed);
+  $('action').textContent = refused ? 'Return to Moon Maps' : closed ? 'Open preview' : 'Close preview';
+  if (refused) {
+    $('state').textContent = 'Refused';
+    $('headline').textContent = 'Selection too large';
+    $('stats').textContent = example === '33' ?
+      '33 separate items exceed the 32-item limit.' :
+      'One folder is allowed, but 100,001 files exceed the 100,000-file limit.';
+    $('note').textContent = 'No preview opened. Nothing changed.';
+    return;
+  }
+  const files = selection(example);
+  const omitted = Math.max(0,files.length-15);
+  const count = files.length + (files.length === 1 ? ' file' : ' files');
+  $('state').textContent = closed ? 'Closed' : 'Preview only';
+  if (closed) {
+    $('headline').textContent = sample ? count + ' unchanged' : 'Preview closed';
+    $('stats').textContent = sample ? 'Simulated SHA-256 check · Expand to compare' :
+      'Nothing changed. This limit example uses fictional paths only.';
+    $('note').textContent = sample ?
+      'The Windows check compares the folder tree and file hashes. This replay uses fixed sample values.' :
+      'Only Moon Maps includes sample hashes.';
+    $('list').hidden = !sample;
+    if (sample) {
+      for (const file of files) {
+        const row = document.createElement('li');
+        row.append(hashCheck(file));
+        $('list').append(row);
+      }
+    }
+    return;
+  }
+  $('headline').textContent = count + ' selected';
+  const singleFolder = sample ? !picked : ['empty','16'].includes(example);
+  const inputs = singleFolder ? '1 folder' : files.length === 1 ? '1 path' : files.length + ' paths';
+  $('stats').textContent = inputs + ' · ' + omitted + ' omitted from preview';
+  $('note').textContent = 'Preview only. No file was encrypted or deleted. Historical copies and physical blocks were not assessed.';
+  if (example === 'long') $('stats').textContent += ' · … marks a shortened path';
+  if (!files.length) {
+    const empty = document.createElement('li');
+    empty.textContent = 'No matching files';
+    $('list').append(empty);
+  }
+  for (const file of files.slice(0,15)) {
+    const row = document.createElement('li');
+    const icon = choices[2].querySelector('svg').cloneNode(true);
+    icon.setAttribute('width','18');
+    icon.setAttribute('height','22');
+    row.append(icon,formatPath(file.path));
+    $('list').append(row);
+  }
+}
+function pick(index) {
+  picked = index;
+  closed = false;
+  $('cases').value = 'sample';
+  render();
+}
+choices.forEach((button,i) => button.onclick = () => pick(i));
+$('cases').onchange = () => {
+  closed = false;
+  render();
+  if (matchMedia('(max-width:700px)').matches) {
+    document.querySelector('.window').scrollIntoView({block:'start'});
+  }
+};
+$('action').onclick = () => {
+  if (['33','100001'].includes($('cases').value)) pick(0);
+  else { closed = !closed; render(); }
+  if (document.querySelector('.window').getBoundingClientRect().top < 0) {
+    document.querySelector('.window').scrollIntoView();
+  }
+};
+$('reset').onclick = () => pick(0);
+pick(0);
+</script>
+</body>
+</html>
