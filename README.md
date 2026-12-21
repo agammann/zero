@@ -6,11 +6,11 @@ Zero is a free, open-source Windows app that processes and removes the files and
 
 This example uses sample names only. It cannot read or change your files.
 
-Version 1.0.4 targets Windows 11 x64. It authenticates persistent processing state and stores signing keys in the current Windows user's Credential Manager. Read [upgrade and recovery](#upgrade-and-recovery) before using an older state directory.
+Version 1.0.5 targets Windows 11 x64. It authenticates persistent processing state and stores signing keys in the current Windows user's Credential Manager. Read [upgrade and recovery](#upgrade-and-recovery) before using an older state directory.
 
-[Download Zero 1.0.4 for Windows](#quick-use) · [Read the storage model](STORAGE_AND_KEY_MODEL.md) · [Build from source](#build-and-test)
+[Download Zero 1.0.5 for Windows](#quick-use) · [Read the storage model](STORAGE_AND_KEY_MODEL.md) · [Build from source](#build-and-test)
 
-**Check your build before dropping files.** Released versions 1.0.3 and earlier process drops immediately. Double-click `Zero.exe` first and confirm it says “preview only”. Version 1.0.4 previews up to 32 files or folders, including nested ordinary files, whether you drop them onto the executable or pass bare paths. Closing the dialog does nothing further. Zero does not retain a vault. Volume roots are refused; Zero has no whole-device operation.
+**Check your build before dropping files.** Released versions 1.0.3 and earlier process drops immediately. Double-click `Zero.exe` first and confirm it says “preview only”. Version 1.0.5 previews up to 32 files or folders, including nested ordinary files, whether you drop them onto the executable or pass bare paths. Closing the dialog does nothing further. Zero does not retain a vault. Volume roots are refused; Zero has no whole-device operation.
 
 **What happens if you just close the preview?** In the [Windows check for version 1.0.4](VERIFIED.md#bare-path-preview-check), Zero lists `Atlas notes.txt` and a nested `Crater list.txt` in a fictional folder. Closing the preview leaves both file hashes unchanged.
 
@@ -33,8 +33,8 @@ During inspection, Zero makes read-only Windows queries for each selected file's
 | Drag files or folders onto Zero.exe to **preview only**. |
 | <kbd>OK</kbd> |
 
-1. Download [Zero-1.0.4-Windows.zip](https://github.com/agammann/zero/releases/download/v1.0.4/Zero-1.0.4-Windows.zip) for Windows 11 x64. This version previews dropped files. **Versions 1.0.3 and earlier process drops immediately.**
-2. Open [SHA256SUMS](https://github.com/agammann/zero/releases/download/v1.0.4/SHA256SUMS) and find the line for `Zero-1.0.4-Windows.zip`. In PowerShell, run `Get-FileHash .\Zero-1.0.4-Windows.zip -Algorithm SHA256` from the download folder. Stop if the full hash differs.
+1. Download [Zero-1.0.5-Windows.zip](https://github.com/agammann/zero/releases/download/v1.0.5/Zero-1.0.5-Windows.zip) for Windows 11 x64. This version previews dropped files. **Versions 1.0.3 and earlier process drops immediately.**
+2. Open [SHA256SUMS](https://github.com/agammann/zero/releases/download/v1.0.5/SHA256SUMS) and find the line for `Zero-1.0.5-Windows.zip`. In PowerShell, run `Get-FileHash .\Zero-1.0.5-Windows.zip -Algorithm SHA256` from the download folder. Stop if the full hash differs.
 3. Extract the entire ZIP into a new folder. Double-click the extracted `Zero.exe` without any files. **Stop if the dialog does not say “preview only”.**
 4. For your first preview, drag a folder containing only disposable copies onto the extracted `Zero.exe`. Close the preview and confirm the copies are still there.
 
@@ -42,7 +42,7 @@ The ZIP includes the documentation, `RELEASE.json` with the source commit and ex
 
 ### PowerShell commands
 
-To inspect a selection without changing it, run `./Zero.exe --preview "D:\Disposable\example.txt"` in PowerShell. The preview lists up to 15 selected files and shows the observed storage context. It does not create a vault or perform recovery. Bare paths also preview. Only if you intend permanent removal, run `.\Zero.exe --process "D:\Disposable\example.txt"`. This re-inspects the current selection and processes it without another prompt. Direct processing also removes empty selected folders.
+To inspect a selection without changing it, run `./Zero.exe --preview "D:\Disposable\example.txt"` in PowerShell. The preview lists up to 15 file paths, reports how many more it omits and shows the observed storage context. An ellipsis (…) marks the middle of a shortened path. Previewing does not create a vault or perform recovery. Bare paths also preview. Only if you intend permanent removal, run `.\Zero.exe --process "D:\Disposable\example.txt"`. This re-inspects the current selection and processes it without another prompt. Direct processing also removes empty selected folders.
 
 The advanced commands below are run from PowerShell. Put `--quiet` first to suppress result dialogs; failures return exit code 1 and are normally written to `last-error.txt` in the selected state directory, which defaults to `%LOCALAPPDATA%\Zero`.
 
@@ -101,7 +101,7 @@ Filters are optional when creating a saved profile. This example includes `.log`
 .\Zero.exe --profile OldLogs
 ```
 
-`--include-ext` accepts a comma-separated list and may be repeated; matching is case-insensitive. `--exclude-name` may be repeated and matches the file name, not its parent path; `*` matches any sequence and `?` matches one character. `--older-than-days` uses the file's last-modified time and full 24-hour days. Omit any option to leave that rule off. The preview reads the current selection, shows up to 15 matching paths and counts skipped files, and does not encrypt or delete anything. It can be run again before scheduling. Profiles created by earlier versions stay unfiltered. Direct drag-and-drop remains literal; filters apply only to saved profiles and are checked again immediately before each file is processed. A scheduled or remote run may see a different matching set from the preview if files have changed.
+`--include-ext` accepts a comma-separated list and may be repeated; matching is case-insensitive. `--exclude-name` accepts up to 128 Unicode characters per pattern and may be repeated. It matches the file name only. `*` matches any sequence and `?` matches one character. `--older-than-days` uses the file's last-modified time and full 24-hour days. Omit any option to leave that rule off. The preview reads the current selection, shows up to 15 matching paths and counts skipped files, and does not encrypt or delete anything. It can be run again before scheduling. Profiles saved without filters stay unfiltered. Direct drag-and-drop remains literal; filters apply only to saved profiles and are checked again immediately before each file is processed. A scheduled or remote run may see a different matching set from the preview if files have changed.
 
 ## Optional signed receipts
 

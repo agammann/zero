@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.5
+
+- Reject malformed schedules such as `every-every-3` and `every-+3` before task registration. Use `every-3` for every three days. Review existing tasks in Task Scheduler because upgrading leaves them in place.
+- Apply the same filter checks when creating and loading profiles. Name exclusions now accept up to 128 Unicode characters, even when they take more than 128 UTF-8 bytes.
+- Show how many files the preview omits beyond 15 paths. Shorten long paths in the middle so both ends remain visible.
+- **Versions 1.0.3 and earlier process drops immediately.** Open `Zero.exe` without files and confirm it says “preview only” before dropping anything.
+
 ## 1.0.4
 
 - **Released versions 1.0.3 and earlier process drops immediately.** Double-click `Zero.exe` first and check for “preview only” before dropping anything.

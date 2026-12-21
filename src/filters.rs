@@ -23,7 +23,7 @@ fn valid_extension(extension: &str) -> bool {
 }
 
 fn valid_exclusion(pattern: &str) -> bool {
-    (1..=128).contains(&pattern.len())
+    (1..=128).contains(&pattern.chars().count())
         && !pattern
             .chars()
             .any(|ch| ch.is_control() || matches!(ch, '\\' | '/' | ':' | '<' | '>' | '"' | '|'))
@@ -144,6 +144,16 @@ mod tests {
         assert!(!wildcard_match("backup-?.zip", "backup-10.zip"));
         assert!(!wildcard_match("*.tmp", "keep.txt"));
         assert!(wildcard_match("*", "any-name"));
+    }
+
+    #[test]
+    fn name_exclusion_limit_counts_characters() {
+        let mut filters = FileFilters::default();
+        filters.add_exclusion(&"界".repeat(128)).unwrap();
+        let too_long = "界".repeat(129);
+        assert!(filters.add_exclusion(&too_long).is_err());
+        filters.exclude_names.push(too_long);
+        assert!(filters.validate().is_err());
     }
 
     #[test]
