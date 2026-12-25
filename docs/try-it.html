@@ -183,6 +183,11 @@ footer {margin:30px 0; flex-wrap:wrap}
         <p id="note"></p>
       </div>
       <div class="bottom"><button id="action">Close preview</button></div>
+      <details id="receipt"><summary>Simulate processing receipt (virtual files only)</summary>
+        <p>Unlike the native app, this demo never encrypts, deletes or accesses files. A receipt is an illustration, not evidence of sanitization.</p>
+        <button id="simulateReceipt">Create virtual receipt</button>
+        <p role="status" id="receiptResult">No receipt yet.</p><button id="clearReceipt">Clear virtual receipt</button>
+      </details>
     </section>
     <section class="examples" aria-label="Selection limits">
       <label for="cases">Try a selection limit</label>
@@ -250,6 +255,8 @@ function render() {
   const sample = example === 'sample';
   choices.forEach((button,i) => button.setAttribute('aria-pressed',sample && picked === i));
   const refused = example === '33' || example === '100001';
+  $('simulateReceipt').disabled = refused || closed || selection(example).length === 0;
+  $('receiptResult').textContent='No receipt yet.';
   $('list').replaceChildren();
   $('list').hidden = refused;
   $('headline').classList.toggle('ok',closed);
@@ -325,7 +332,13 @@ $('action').onclick = () => {
     document.querySelector('.window').scrollIntoView();
   }
 };
-$('reset').onclick = () => pick(0);
+$('simulateReceipt').onclick = () => {
+  if ($('simulateReceipt').disabled) return;
+  const count=selection($('cases').value).length;
+  $('receiptResult').textContent=`Virtual receipt · ${count} sample ${count===1?'file':'files'} would be processed. Actual file operations: 0. No restoration or secure-erasure claim is made.`;
+};
+$('clearReceipt').onclick = () => { $('receiptResult').textContent='No receipt yet.'; };
+$('reset').onclick = () => { $('receipt').open=false; pick(0); };
 pick(0);
 </script>
 </body>
