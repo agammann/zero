@@ -152,6 +152,8 @@ Run `--agent` manually to poll once, or `--remove-agent` on the target to remove
 
 ## Build and test
 
+> **Before you test** — Some unit tests and the core verification script can read or create persistent signing keys in your Windows Credential Manager. A temporary state directory still uses your account's credential store. Use a disposable Windows account if you want to keep those changes separate.
+
 Read [BUILD.md](BUILD.md) for Rust 1.98.1, the Windows C++ prerequisites, source ZIP use and release checks. In the extracted source or a clone:
 
 ```powershell
