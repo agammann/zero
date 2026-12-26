@@ -154,7 +154,9 @@ Run `--agent` manually to poll once, or `--remove-agent` on the target to remove
 
 > **Before you test** — Some unit tests and the core verification script can read or create persistent signing keys in your Windows Credential Manager. A temporary state directory still uses your account's credential store. Use a disposable Windows account if you want to keep those changes separate.
 
-Read [BUILD.md](BUILD.md) for Rust 1.98.1, the Windows C++ prerequisites, source ZIP use and release checks. In the extracted source or a clone:
+Clone the repository or extract [Zero-1.0.6-Source.zip](https://github.com/agammann/zero/releases/download/v1.0.6/Zero-1.0.6-Source.zip) from the release. A build outside Git needs the `RELEASE.json` inventory in that archive. The **Code → Download ZIP** option on GitHub omits it.
+
+See [BUILD.md](BUILD.md) for Rust 1.98.1, the Windows C++ prerequisites and release checks. From the project root, run the following commands.
 
 ```powershell
 .\build-windows.ps1
