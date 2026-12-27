@@ -6,11 +6,11 @@ Zero is a free, open-source Windows app that processes and removes the files and
 
 This example uses sample names only. It cannot read or change your files.
 
-Version 1.0.6 targets Windows 11 x64. It authenticates persistent processing state and stores signing keys in the current Windows user's Credential Manager. Read [upgrade and recovery](#upgrade-and-recovery) before using an older state directory.
+Version 1.0.7 targets Windows 11 x64. It authenticates persistent processing state and stores signing keys in the current Windows user's Credential Manager. Read [upgrade and recovery](#upgrade-and-recovery) before using an older state directory.
 
-[Download Zero 1.0.6 for Windows](#quick-use) · [Read the storage model](STORAGE_AND_KEY_MODEL.md) · [Build from source](#build-and-test)
+[Download Zero 1.0.7 for Windows](#quick-use) · [Read the storage model](STORAGE_AND_KEY_MODEL.md) · [Build from source](#build-and-test)
 
-**Check your build before dropping files.** Released versions 1.0.3 and earlier process drops immediately. Double-click `Zero.exe` first and confirm it says “preview only”. Version 1.0.6 previews up to 32 files or folders, including nested ordinary files, whether you drop them onto the executable or pass bare paths. Closing the dialog does nothing further. Zero does not retain a vault. Volume roots are refused; Zero has no whole-device operation.
+**Check your build before dropping files.** Released versions 1.0.3 and earlier process drops immediately. Double-click `Zero.exe` first and confirm it says “preview only”. Version 1.0.7 previews up to 32 files or folders, including nested ordinary files, whether you drop them onto the executable or pass bare paths. Closing the dialog does nothing further. Zero does not retain a vault. Volume roots are refused; Zero has no whole-device operation.
 
 **What happens if you just close the preview?** In the [Windows check for version 1.0.4](VERIFIED.md#bare-path-preview-check), Zero lists `Atlas notes.txt` and a nested `Crater list.txt` in a fictional folder. Closing the preview leaves both file hashes unchanged.
 
@@ -33,8 +33,8 @@ During inspection, Zero makes read-only Windows queries for each selected file's
 | Drag files or folders onto Zero.exe to **preview only**. |
 | <kbd>OK</kbd> |
 
-1. Download [Zero-1.0.6-Windows.zip](https://github.com/agammann/zero/releases/download/v1.0.6/Zero-1.0.6-Windows.zip) for Windows 11 x64. This version previews dropped files. **Versions 1.0.3 and earlier process drops immediately.**
-2. Open [SHA256SUMS](https://github.com/agammann/zero/releases/download/v1.0.6/SHA256SUMS) and find the line for `Zero-1.0.6-Windows.zip`. In PowerShell, run `Get-FileHash .\Zero-1.0.6-Windows.zip -Algorithm SHA256` from the download folder. Stop if the full hash differs.
+1. Download [Zero-1.0.7-Windows.zip](https://github.com/agammann/zero/releases/download/v1.0.7/Zero-1.0.7-Windows.zip) for Windows 11 x64. This version previews dropped files. **Versions 1.0.3 and earlier process drops immediately.**
+2. Open [SHA256SUMS](https://github.com/agammann/zero/releases/download/v1.0.7/SHA256SUMS) and find the line for `Zero-1.0.7-Windows.zip`. In PowerShell, run `Get-FileHash .\Zero-1.0.7-Windows.zip -Algorithm SHA256` from the download folder. Stop if the full hash differs.
 3. Extract the entire ZIP into a new folder. Double-click the extracted `Zero.exe` without any files. **Stop if the dialog does not say “preview only”.**
 4. For your first preview, drag a folder containing only disposable copies onto the extracted `Zero.exe`. Close the preview and confirm the copies are still there.
 
@@ -154,7 +154,7 @@ Run `--agent` manually to poll once, or `--remove-agent` on the target to remove
 
 > **Before you test** — Some unit tests and the core verification script can read or create persistent signing keys in your Windows Credential Manager. A temporary state directory still uses your account's credential store. Use a disposable Windows account if you want to keep those changes separate.
 
-Clone the repository or extract [Zero-1.0.6-Source.zip](https://github.com/agammann/zero/releases/download/v1.0.6/Zero-1.0.6-Source.zip) from the release. A build outside Git needs the `RELEASE.json` inventory in that archive. The **Code → Download ZIP** option on GitHub omits it.
+Clone the repository or extract [Zero-1.0.7-Source.zip](https://github.com/agammann/zero/releases/download/v1.0.7/Zero-1.0.7-Source.zip) from the release. A build outside Git needs the `RELEASE.json` inventory in that archive. The **Code → Download ZIP** option on GitHub omits it.
 
 See [BUILD.md](BUILD.md) for Rust 1.98.1, the Windows C++ prerequisites and release checks. From the project root, run the following commands.
 

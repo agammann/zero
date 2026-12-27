@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.7
+
+- Inspect a virtual processing receipt and find the build inventory in the source archive.
+
 ## 1.0.6
 
 - Fix name exclusions so `?.log` excludes `İ.log`. Patterns such as `??.log` that matched the lowercase spelling still exclude it.
